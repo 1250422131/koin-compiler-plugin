@@ -1,0 +1,1 @@
+[Koin][KOIN-S002] Qualifier declared twice for create(::DemoRoot): DSL qualifier @Named("dsl") conflicts with target qualifier @Named("target"). Use either the DSL qualifier or @Named/@Qualifier on the create target, not both. To disable this check, set koinCompiler { unsafeDslChecks = false } in your build.gradle.kts

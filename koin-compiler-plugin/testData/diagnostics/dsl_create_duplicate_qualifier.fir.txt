@@ -1,0 +1,15 @@
+FILE: test.kt
+    @R|org/koin/core/annotation/Named|(value = String(target)) public final class DemoRoot : R|kotlin/Any| {
+        public constructor(): R|DemoRoot| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|DemoRoot|>(R|org/koin/core/qualifier/named|(String(dsl)), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|DemoRoot| <inline=NoInline>  {
+            ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|DemoRoot|>(::R|/DemoRoot.DemoRoot|)
+        }
+        )
+    }
+    )
+        public get(): R|org/koin/core/module/Module|

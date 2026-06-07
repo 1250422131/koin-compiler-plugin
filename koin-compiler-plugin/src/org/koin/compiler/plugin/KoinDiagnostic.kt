@@ -265,6 +265,20 @@ sealed class KoinDiagnostic(
             "To disable this check, set koinCompiler { unsafeDslChecks = false } in your build.gradle.kts",
     )
 
+    /** KOIN-S002 — qualifier is declared both on the enclosing DSL definition and create target. */
+    class DuplicateCreateQualifier(
+        target: String,
+        dslQualifier: String,
+        targetQualifier: String,
+    ) : KoinDiagnostic(
+        code = "KOIN-S002",
+        severity = Severity.WARNING,
+        message = "Qualifier declared twice for create(::$target): " +
+            "DSL qualifier $dslQualifier conflicts with target qualifier $targetQualifier. " +
+            "Use either the DSL qualifier or @Named/@Qualifier on the create target, not both. " +
+            "To disable this check, set koinCompiler { unsafeDslChecks = false } in your build.gradle.kts",
+    )
+
     /** KOIN-P001 — `@Property` has no matching `@PropertyValue` default in the same module. */
     class MissingPropertyValue(
         key: String,

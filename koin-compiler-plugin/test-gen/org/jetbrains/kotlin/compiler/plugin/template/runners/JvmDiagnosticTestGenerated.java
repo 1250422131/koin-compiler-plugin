@@ -87,6 +87,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("dsl_create_duplicate_qualifier.kt")
+  public void testDsl_create_duplicate_qualifier() {
+    runTest("koin-compiler-plugin/testData/diagnostics/dsl_create_duplicate_qualifier.kt");
+  }
+
+  @Test
   @TestMetadata("dsl_module_not_loaded.kt")
   public void testDsl_module_not_loaded() {
     runTest("koin-compiler-plugin/testData/diagnostics/dsl_module_not_loaded.kt");

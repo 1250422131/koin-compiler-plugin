@@ -734,7 +734,10 @@ class KoinDSLTransformer(
                 // IC: file containing create(::T) depends on the target class
                 trackClassLookup(lookupTracker, currentFile, targetClass)
                 // Extract qualifier from class for propagation to enclosing definition
-                val classQualifier = transformContext.definitionQualifier ?: qualifierExtractor.extractFromClass(targetClass)
+                val outerQualifier = transformContext.definitionQualifier
+                val targetQualifier = qualifierExtractor.extractFromClass(targetClass)
+                validateCreateQualifierConflict(targetClass.name.asString(), outerQualifier, targetQualifier)
+                val classQualifier = outerQualifier ?: targetQualifier
                 if (classQualifier != null && currentDefinitionCall != null) {
                     transformContext = transformContext.copy(createQualifier = classQualifier, createReturnClass = targetClass)
                 }
@@ -770,8 +773,10 @@ class KoinDSLTransformer(
             is IrSimpleFunction -> {
                 // Extract qualifier from function for propagation to enclosing definition
                 val returnTypeClass = referencedFunction.returnType.classifierOrNull?.owner as? IrClass
-                val funcQualifier = transformContext.definitionQualifier
-                    ?: qualifierExtractor.extractFromDeclaration(referencedFunction, "function ${referencedFunction.name}")
+                val outerQualifier = transformContext.definitionQualifier
+                val targetQualifier = qualifierExtractor.extractFromDeclaration(referencedFunction, "function ${referencedFunction.name}")
+                validateCreateQualifierConflict(referencedFunction.name.asString(), outerQualifier, targetQualifier)
+                val funcQualifier = outerQualifier ?: targetQualifier
                 if (funcQualifier != null && currentDefinitionCall != null) {
                     transformContext = transformContext.copy(
                         createQualifier = funcQualifier,
@@ -809,6 +814,27 @@ class KoinDSLTransformer(
                 }
             }
         }
+    }
+
+    /**
+     * Reject ambiguous registration style such as
+     * `single(named("x")) { create(::T) }` while `T` or `::provider` also has
+     * `@Named/@Qualifier`. Both sources describe the same definition qualifier.
+     */
+    private fun validateCreateQualifierConflict(
+        targetName: String,
+        outerQualifier: QualifierValue?,
+        targetQualifier: QualifierValue?,
+    ) {
+        if (!unsafeDslChecksEnabled || outerQualifier == null || targetQualifier == null) return
+
+        KoinPluginLogger.report(
+            KoinDiagnostic.DuplicateCreateQualifier(
+                target = targetName,
+                dslQualifier = outerQualifier.debugString(),
+                targetQualifier = targetQualifier.debugString(),
+            )
+        )
     }
 
     /**

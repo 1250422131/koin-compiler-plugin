@@ -77,6 +77,7 @@ class KoinDiagnosticTest {
         assertEquals("KOIN-A002", KoinDiagnostic.MissingWorkerArtifact("D").code)
         assertEquals("KOIN-A003", KoinDiagnostic.MissingCoreArtifact("M").code)
         assertEquals("KOIN-S001", KoinDiagnostic.UnsafeDsl("T").code)
+        assertEquals("KOIN-S002", KoinDiagnostic.DuplicateCreateQualifier("T", "@Named(\"dsl\")", "@Named(\"target\")").code)
         assertEquals("KOIN-P001", KoinDiagnostic.MissingPropertyValue("k", "D", "M").code)
         assertEquals("KOIN-M001", KoinDiagnostic.MonitorNoSdk().code)
     }
@@ -102,6 +103,7 @@ class KoinDiagnosticTest {
         )
         assertEquals(KoinDiagnostic.Severity.WARNING, KoinDiagnostic.MissingPropertyValue("k", "D", "M").severity)
         assertEquals(KoinDiagnostic.Severity.WARNING, KoinDiagnostic.MonitorNoSdk().severity)
+        assertEquals(KoinDiagnostic.Severity.WARNING, KoinDiagnostic.DuplicateCreateQualifier("T", "@Named(\"dsl\")", "@Named(\"target\")").severity)
     }
 
     @Test
@@ -173,6 +175,19 @@ class KoinDiagnosticTest {
         )
         assertFalse("qualified with" in d.message)
         assertFalse("Hint:" in d.message)
+    }
+
+    @Test
+    fun `duplicate create qualifier renders both sources`() {
+        val d = KoinDiagnostic.DuplicateCreateQualifier(
+            target = "DemoRoot",
+            dslQualifier = "@Named(\"Demo1\")",
+            targetQualifier = "@Named(\"Demo2\")",
+        )
+        assertTrue("Qualifier declared twice for create(::DemoRoot)" in d.message)
+        assertTrue("DSL qualifier @Named(\"Demo1\")" in d.message)
+        assertTrue("target qualifier @Named(\"Demo2\")" in d.message)
+        assertTrue("unsafeDslChecks = false" in d.message)
     }
 
     @Test
